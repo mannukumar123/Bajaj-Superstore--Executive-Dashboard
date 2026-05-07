@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bajaj Superstore Executive Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style></style>
+<body>
+<link rel="stylesheet" href="style.css">
+<div class="header">
+  <div>
+    <div class="header h1" style="font-size:17px;font-weight:600;color:white">⬡ Bajaj Superstore — Executive Dashboard</div>
+    <div class="header-sub">US Retail Performance · 2018–2021 · 9,994 Transactions Across 4 Regions</div>
+  </div>
+  <div class="header-meta" id="filterStatus">Showing all data</div>
+</div>
+
+<div class="filter-bar" id="filterBar">
+  <div class="filter-group">
+    <span class="filter-label">Year</span>
+    <select id="fYear">
+      <option value="all">All Years</option>
+      <option value="2018">2018</option>
+      <option value="2019">2019</option>
+      <option value="2020">2020</option>
+      <option value="2021">2021</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Region</span>
+    <div class="multi-wrap" id="wrapRegion">
+      <div class="multi-btn" id="btnRegion">All Regions</div>
+      <div class="multi-dropdown" id="ddRegion">
+        <label class="multi-opt"><input type="checkbox" value="East" checked> East</label>
+        <label class="multi-opt"><input type="checkbox" value="West" checked> West</label>
+        <label class="multi-opt"><input type="checkbox" value="Central" checked> Central</label>
+        <label class="multi-opt"><input type="checkbox" value="South" checked> South</label>
+      </div>
+    </div>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Segment</span>
+    <div class="multi-wrap" id="wrapSeg">
+      <div class="multi-btn" id="btnSeg">All Segments</div>
+      <div class="multi-dropdown" id="ddSeg">
+        <label class="multi-opt"><input type="checkbox" value="Consumer" checked> Consumer</label>
+        <label class="multi-opt"><input type="checkbox" value="Corporate" checked> Corporate</label>
+        <label class="multi-opt"><input type="checkbox" value="Home Office" checked> Home Office</label>
+      </div>
+    </div>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Category</span>
+    <div class="multi-wrap" id="wrapCat">
+      <div class="multi-btn" id="btnCat">All Categories</div>
+      <div class="multi-dropdown" id="ddCat">
+        <label class="multi-opt"><input type="checkbox" value="Furniture" checked> Furniture</label>
+        <label class="multi-opt"><input type="checkbox" value="Office Supplies" checked> Office Supplies</label>
+        <label class="multi-opt"><input type="checkbox" value="Technology" checked> Technology</label>
+      </div>
+    </div>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Ship Mode</span>
+    <div class="multi-wrap" id="wrapShip">
+      <div class="multi-btn" id="btnShip">All Modes</div>
+      <div class="multi-dropdown" id="ddShip">
+        <label class="multi-opt"><input type="checkbox" value="Same Day" checked> Same Day</label>
+        <label class="multi-opt"><input type="checkbox" value="First Class" checked> First Class</label>
+        <label class="multi-opt"><input type="checkbox" value="Second Class" checked> Second Class</label>
+        <label class="multi-opt"><input type="checkbox" value="Standard Class" checked> Standard Class</label>
+      </div>
+    </div>
+  </div>
+  <button class="btn-reset" onclick="resetFilters()">✕ Reset</button>
+</div>
+
+<div class="main">
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="kpiSales">$2.84M</div><div class="kpi-meta"><span class="kpi-trend trend-up" id="kpiSalesTrend">↑</span> <span id="kpiSalesSub"></span></div></div>
+    <div class="kpi-card kpi-profit"><div class="kpi-label">Total Profit</div><div class="kpi-value" id="kpiProfit">$286K</div><div class="kpi-meta"><span class="kpi-trend trend-up" id="kpiProfitTrend">↑</span> <span id="kpiProfitSub"></span></div></div>
+    <div class="kpi-card kpi-margin"><div class="kpi-label">Profit Margin</div><div class="kpi-value" id="kpiMargin">10.1%</div><div class="kpi-meta" id="kpiMarginSub"></div></div>
+    <div class="kpi-card kpi-orders"><div class="kpi-label">Total Orders</div><div class="kpi-value" id="kpiOrders">5,009</div><div class="kpi-meta" id="kpiOrdersSub"></div></div>
+    <div class="kpi-card kpi-customers"><div class="kpi-label">Unique Customers</div><div class="kpi-value" id="kpiCustomers">793</div><div class="kpi-meta" id="kpiCustSub"></div></div>
+  </div>
+
+  <!-- Row 1: Monthly Trend + Category Donut -->
+  <div class="chart-grid row-2-1" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-title">Monthly Sales &amp; Profit Trend</div>
+      <div class="chart-subtitle">Dual-axis — bars = sales, line = profit</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="cTrend"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Revenue by Category</div>
+      <div class="chart-subtitle">% share of total revenue</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="cDonut"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 2: Sub-category margin (full width horizontal bar) -->
+  <div class="chart-grid row-full" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-title">Profit Margin by Sub-Category</div>
+      <div class="chart-subtitle">Green &gt;15% · Amber 5–15% · Red negative — ranked highest to lowest</div>
+      <div class="chart-wrap" style="height:320px"><canvas id="cSubcat"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 3: Regional + Segment by Year -->
+  <div class="chart-grid row-2" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-title">Regional Performance</div>
+      <div class="chart-subtitle">Sales bars + profit margin % line overlay</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="cRegion"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Customer Segment Revenue by Year</div>
+      <div class="chart-subtitle">Stacked — Consumer, Corporate, Home Office</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="cSegYear"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 4: Scatter + Discount -->
+  <div class="chart-grid row-2" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-title">Sales vs Profit — Sub-Category Bubble</div>
+      <div class="chart-subtitle">X = sales · Y = profit · Size = quantity sold · Color = category</div>
+      <div class="chart-wrap" style="height:230px"><canvas id="cBubble"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Discount Impact on Profit</div>
+      <div class="chart-subtitle">Average profit by discount band — inflection point analysis</div>
+      <div class="chart-wrap" style="height:230px"><canvas id="cDiscount"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 5: Top States + Ship Mode -->
+  <div class="chart-grid row-3-2" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-title">Top 10 States by Revenue</div>
+      <div class="chart-subtitle">Colored by region · Margin % shown at bar end</div>
+      <div class="chart-wrap" style="height:280px"><canvas id="cStates"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Shipping Mode Distribution</div>
+      <div class="chart-subtitle">Order share and logistics performance</div>
+      <div class="chart-wrap" style="height:160px"><canvas id="cShip"></canvas></div>
+      <table class="ship-table" id="shipTable">
+        <thead><tr><th>Mode</th><th>Orders</th><th>Avg Days</th><th>Avg Profit</th></tr></thead>
+        <tbody id="shipTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Row 6: YoY -->
+  <div class="chart-grid row-full" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-title">Year-over-Year Revenue &amp; Profit</div>
+      <div class="chart-subtitle">Annual totals with YoY growth % — grouped bars</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="cYoY"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Heatmap -->
+  <div class="chart-grid row-full" style="margin-bottom:16px">
+    <div class="chart-card">
+      <div class="chart-title">Monthly Orders Heatmap</div>
+      <div class="chart-subtitle">Rows = months · Columns = weekday · Cell intensity = order count</div>
+      <div class="heatmap-wrap" id="heatmapWrap"></div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- Insights -->
+  <div class="insights-section">
+    <div class="insights-title">Automated Insights</div>
+    <div class="insights-grid" id="insightsGrid"></div>
+  </div>
+</div>
+    <script src="script.js"></script>
+</body>
+</head>
